@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuciCare Interactive</title>
+<style>
+:root{--teal:#007C89;--dark:#17323A;--green:#1B9E77;--orange:#F39C12;--red:#D71920;--bg:#F5F7F8;}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--dark);}
+header{background:var(--teal);color:white;padding:28px 18px;border-radius:0 0 24px 24px;}
+h1{margin:0;font-size:30px} h2{font-size:20px;margin:20px 0 10px}.sub{opacity:.95;margin-top:8px}.wrap{max-width:760px;margin:auto;padding:14px}.card{background:white;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+label{display:block;margin:12px 0 5px;font-weight:700}.help{font-size:13px;color:#546E7A}select,input[type=number]{width:100%;padding:12px;border:1px solid #cfd8dc;border-radius:10px;font-size:16px}.checks label{font-weight:500;background:#f8fbfb;border:1px solid #e0eef0;border-radius:10px;padding:10px;margin:8px 0}.btn{width:100%;background:var(--teal);color:white;border:0;padding:15px;border-radius:14px;font-weight:800;font-size:18px;margin-top:12px}.result{border-radius:18px;padding:16px;margin:14px 0;font-weight:700}.green{background:#EAF8F0;border:2px solid var(--green)}.orange{background:#FFF8E6;border:2px solid var(--orange)}.red{background:#FFE6E8;border:2px solid var(--red)}.pill{display:inline-block;border-radius:999px;padding:5px 10px;color:white;font-weight:800}.pgreen{background:var(--green)}.porange{background:var(--orange)}.pred{background:var(--red)}footer{font-size:12px;color:#607D8B;padding:20px;text-align:center}.small{font-size:12px;color:#607D8B}</style>
+</head><body><header><h1>MuciCare® Interactive</h1><div class="sub">Algorithme d'aide à l'évaluation IDE/AS - mucites en oncologie<br>DU Plaies et Cicatrisation - MICHEL Pauline</div></header>
+<div class="wrap">
+<div class="card"><b>Attention :</b> outil pédagogique à confronter aux protocoles de service. Ne remplace pas un avis médical.</div>
+<div class="card"><h2>1. Évaluation clinique</h2>
+<label>Douleur EVA</label><input id="eva" type="number" min="0" max="10" value="0">
+<label>Alimentation / texture</label><select id="alim"><option value="0">Normale / solide conservée</option><option value="2">Solide possible mais douloureux</option><option value="3">Liquides uniquement</option><option value="4">Impossible / aphagie</option></select>
+<label>Lésions observées</label><select id="lesion"><option value="0">Muqueuse normale</option><option value="1">Érythème seul</option><option value="2">Ulcérations isolées / non confluentes</option><option value="3">Ulcérations confluentes</option><option value="4">Nécrose ou hémorragie spontanée</option></select>
+</div>
+<div class="card checks"><h2>2. Critères d'alerte</h2>
+<label><input type="checkbox" id="fever"> Fièvre</label><label><input type="checkbox" id="dehyd"> Signes de déshydratation</label><label><input type="checkbox" id="weight"> Perte de poids ou alimentation diminuée avec perte de poids</label><label><input type="checkbox" id="ae"> Altération de l'état général</label><label><input type="checkbox" id="pain"> Douleur non contrôlée malgré traitement</label></div>
+<div class="card checks"><h2>3. Module candidose</h2>
+<label><input type="checkbox" id="white"> Plaques blanches adhérentes / dépôts blanc-jaunâtres</label><label><input type="checkbox" id="redtongue"> Langue rouge dépapillée / brûlures buccales</label><label><input type="checkbox" id="perl"> Perlèche</label><div class="help">Toute suspicion de candidose = avis médical recommandé ++++.</div></div>
+<button class="btn" onclick="calc()">Calculer le grade et la conduite à tenir</button><div id="out"></div>
+<div class="card small"><b>Sources :</b> AFSOS/GPIC, AFSOS/Novartis, MASCC/ISOO, ESMO. Vérifier les protocoles locaux avant diffusion clinique.</div>
+</div><footer>MuciCare® - Support pédagogique DU Plaies et Cicatrisation</footer>
+<script>
+function calc(){
+ const eva=Number(document.getElementById('eva').value||0), alim=Number(document.getElementById('alim').value), lesion=Number(document.getElementById('lesion').value);
+ let grade=Math.max(alim,lesion); if(eva>=7 && grade<2) grade=2; if(grade>4) grade=4;
+ const cand=['white','redtongue','perl'].some(id=>document.getElementById(id).checked);
+ const redFlags=['fever','dehyd','weight','ae','pain'].filter(id=>document.getElementById(id).checked).length;
+ let level='Surveillance', cls='green', pill='pgreen', advice='Prévention renforcée, soins de bouche, surveillance et traçabilité.';
+ if(grade==2 || redFlags>0){level='Avis médical dans la journée'; cls='orange'; pill='porange'; advice='Prévenir le médecin, évaluer douleur/nutrition, adapter les soins selon protocole.';}
+ if(grade>=3 || cand || document.getElementById('fever').checked || document.getElementById('dehyd').checked){level='Avis médical immédiat'; cls='red'; pill='pred'; advice='Alerte médicale. Évaluer hydratation, nutrition, douleur, infection/candidose. Tracer et transmettre.';}
+ let oms=['0 - pas de mucite','1 - érythème/gêne','2 - ulcérations, solide possible','3 - liquides uniquement','4 - aphagie'][grade];
+ let candMsg=cand?'<p><b>ALERTE CANDIDOSE ++++ :</b> plaques blanches/langue dépapillée/perlèche. Avis médical recommandé, ne pas banaliser.</p>':'';
+ document.getElementById('out').innerHTML=`<div class="result ${cls}"><span class="pill ${pill}">${level}</span><h2>Grade OMS probable : ${oms}</h2><p>${advice}</p>${candMsg}<p><b>À tracer :</b> EVA, grade, alimentation, perte de poids, aspect de la bouche, actions réalisées, médecin prévenu.</p></div>`;
+}
+</script></body></html>
